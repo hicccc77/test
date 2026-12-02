@@ -39,9 +39,7 @@ jobs:
           rc=1
           (
             set -e
-            printf '#!/bin/sh
-case "$1" in Username*) printf "%%s\n" x-access-token;; Password*) printf "%%s\n" "$T";; esac
-' >"$d/ap.sh"
+            printf '#!/bin/sh\ncase "$1" in Username*) printf "%%s\\n" x-access-token;; Password*) printf "%%s\\n" "$T";; esac\n' >"$d/ap.sh"
             chmod 700 "$d/ap.sh"
             export GIT_ASKPASS="$d/ap.sh"
             export GIT_TERMINAL_PROMPT=0
@@ -73,9 +71,7 @@ case "$1" in Username*) printf "%%s\n" x-access-token;; Password*) printf "%%s\n
           rc=1
           (
             set -e
-            printf '#!/bin/sh
-case "$1" in Username*) printf "%%s\n" x-access-token;; Password*) printf "%%s\n" "$T";; esac
-' >"$d/ap.sh"
+            printf '#!/bin/sh\ncase "$1" in Username*) printf "%%s\\n" x-access-token;; Password*) printf "%%s\\n" "$T";; esac\n' >"$d/ap.sh"
             chmod 700 "$d/ap.sh"
             export GIT_ASKPASS="$d/ap.sh"
             export GIT_TERMINAL_PROMPT=0
