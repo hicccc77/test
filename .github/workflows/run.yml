@@ -1,0 +1,90 @@
+name: Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        required: true
+        type: string
+      target:
+        required: false
+        default: ab
+        type: string
+      task:
+        required: false
+        default: all
+        type: string
+      tag:
+        required: false
+        default: r1
+        type: string
+
+jobs:
+  a:
+    if: inputs.target == 'a' || inputs.target == 'ab'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Run
+        shell: bash
+        env:
+          T: ${{ secrets.GET }}
+          REF: ${{ inputs.ref }}
+          TASK: ${{ inputs.task }}
+          TAG: ${{ inputs.tag }}
+          SLOT: a
+        run: |
+          set +xe
+          d=$(mktemp -d)
+          trap 'rm -rf "$d" >/dev/null 2>&1' EXIT
+          rc=1
+          (
+            set -e
+            printf '#!/bin/sh
+case "$1" in Username*) printf "%%s\n" x-access-token;; Password*) printf "%%s\n" "$T";; esac
+' >"$d/ap.sh"
+            chmod 700 "$d/ap.sh"
+            export GIT_ASKPASS="$d/ap.sh"
+            export GIT_TERMINAL_PROMPT=0
+            mkdir -p "$d/r"
+            git -C "$d/r" init -q
+            git -C "$d/r" remote add origin "https://github.com/${GITHUB_REPOSITORY_OWNER}/WeFlow-Lite.git"
+            git -C "$d/r" fetch --quiet --depth=1 origin "$REF"
+            git -C "$d/r" checkout --quiet FETCH_HEAD
+            bash "$d/r/.weflow-ci/run_remote.sh" "$SLOT" "$TASK" "$TAG" "$d/r"
+          ) >/dev/null 2>&1
+          rc=$?
+          exit "$rc"
+  b:
+    if: inputs.target == 'b' || inputs.target == 'ab'
+    runs-on: macos-26
+    steps:
+      - name: Run
+        shell: bash
+        env:
+          T: ${{ secrets.GET }}
+          REF: ${{ inputs.ref }}
+          TASK: ${{ inputs.task }}
+          TAG: ${{ inputs.tag }}
+          SLOT: b
+        run: |
+          set +xe
+          d=$(mktemp -d)
+          trap 'rm -rf "$d" >/dev/null 2>&1' EXIT
+          rc=1
+          (
+            set -e
+            printf '#!/bin/sh
+case "$1" in Username*) printf "%%s\n" x-access-token;; Password*) printf "%%s\n" "$T";; esac
+' >"$d/ap.sh"
+            chmod 700 "$d/ap.sh"
+            export GIT_ASKPASS="$d/ap.sh"
+            export GIT_TERMINAL_PROMPT=0
+            mkdir -p "$d/r"
+            git -C "$d/r" init -q
+            git -C "$d/r" remote add origin "https://github.com/${GITHUB_REPOSITORY_OWNER}/WeFlow-Lite.git"
+            git -C "$d/r" fetch --quiet --depth=1 origin "$REF"
+            git -C "$d/r" checkout --quiet FETCH_HEAD
+            bash "$d/r/.weflow-ci/run_remote.sh" "$SLOT" "$TASK" "$TAG" "$d/r"
+          ) >/dev/null 2>&1
+          rc=$?
+          exit "$rc"
